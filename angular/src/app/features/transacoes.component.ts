@@ -2,6 +2,8 @@ import { Component, inject, Input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
+import { ToastService } from '../core/toast.service';
+import { CurrencyMaskDirective } from '../shared/currency-mask.directive';
 import { formatCurrency, formatDateBR, hojeISO, mensagemErroApi, mesmoMes, rotuloMes, somarValores } from '../core/format';
 import {
   CATEGORIAS_ENTRADA, CATEGORIAS_SAIDA, rotuloCategoria,
@@ -12,7 +14,7 @@ type Item = Entrada | Saida;
 
 /** Shared list/create/edit/delete screen for entradas and saídas. */
 @Component({
-  selector: 'app-transacoes', standalone: true, imports: [FormsModule],
+  selector: 'app-transacoes', standalone: true, imports: [FormsModule, CurrencyMaskDirective],
   template: `
     <header class="page-head">
       <div><h1>{{ tipo === 'entrada' ? 'Entradas' : 'Saídas' }}</h1>
@@ -26,7 +28,7 @@ type Item = Entrada | Saida;
       <h2>{{ editando() ? 'Editar' : 'Novo lançamento' }}</h2>
       <form class="grid form" (ngSubmit)="salvar()">
         <label>Descrição <input name="descricao" [(ngModel)]="form.descricao" required></label>
-        <label>Valor (R$) <input type="number" name="valor" [(ngModel)]="form.valor" min="0.01" step="0.01" required></label>
+        <label>Valor (R$) <input appMoeda inputmode="numeric" name="valor" [(ngModel)]="form.valor" placeholder="0,00" required></label>
         <label>Data <input type="date" name="data" [(ngModel)]="form.data" required></label>
         <label>Categoria
           <select name="categoria" [(ngModel)]="form.categoria">
@@ -63,6 +65,7 @@ type Item = Entrada | Saida;
 export class TransacoesComponent implements OnInit {
   @Input({ required: true }) tipo!: TipoLancamento;
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   mesRef = new Date();
   form = { descricao: '', valor: 0, data: hojeISO(), categoria: 'outros', tipo: 'variável' };
   readonly itens = signal<Item[]>([]);
@@ -117,15 +120,17 @@ export class TransacoesComponent implements OnInit {
         if (atual) await firstValueFrom(this.api.atualizarSaida(atual.id, body));
         else await firstValueFrom(this.api.criarSaida(body));
       }
+      this.toast.success(atual ? 'Lançamento atualizado.' : 'Lançamento salvo.');
       this.cancelar(); await this.carregar();
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'O lançamento')); }
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'O lançamento')); }
   }
   async excluir(item: Item): Promise<void> {
     if (!confirm(`Excluir "${item.descricao}"?`)) return;
     try {
       if (this.tipo === 'entrada') await firstValueFrom(this.api.excluirEntrada(item.id));
       else await firstValueFrom(this.api.excluirSaida(item.id));
+      this.toast.success('Lançamento excluído.');
       await this.carregar();
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'A exclusão')); }
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'A exclusão')); }
   }
 }

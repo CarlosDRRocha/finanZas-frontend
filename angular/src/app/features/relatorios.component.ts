@@ -3,9 +3,11 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { formatCurrency, formatDateBR, mensagemErroApi, mesmoMes, percentual, rotuloMes, somarValores } from '../core/format';
 import { rotuloCategoria, type Entrada, type Saida } from '../core/models';
+import { categorySlices, monthlySeries, type ChartSlice, type MonthTotals } from '../core/charts';
+import { BarChartComponent, DonutChartComponent } from '../shared/charts.component';
 
 @Component({
-  selector: 'app-relatorios', standalone: true,
+  selector: 'app-relatorios', standalone: true, imports: [BarChartComponent, DonutChartComponent],
   template: `
     <header class="page-head"><div><h1>Relatórios</h1><p class="muted">{{ rotuloMes(mesRef) }}</p></div>
       <div class="month-nav">
@@ -19,12 +21,13 @@ import { rotuloCategoria, type Entrada, type Saida } from '../core/models';
       <article class="card"><span>Saldo</span><strong>{{ moeda(totalEntradas() - totalSaidas()) }}</strong></article>
       <article class="card"><span>Taxa de poupança</span><strong>{{ poupanca().toFixed(1) }}%</strong></article>
     </section>
+    <section class="card"><h2>Entradas × saídas (últimos 6 meses)</h2>
+      <app-bar-chart [data]="serieMensal()"
+        ariaLabel="Entradas e saídas dos últimos seis meses" />
+    </section>
     <section class="card"><h2>Saídas por categoria</h2>
-      @for (linha of porCategoria(); track linha.categoria) {
-        <div class="bar-row"><span>{{ categoria(linha.categoria) }}</span>
-          <div class="bar"><div [style.width.%]="pct(linha.total, totalSaidas())"></div></div>
-          <strong>{{ moeda(linha.total) }}</strong></div>
-      } @empty { <p class="muted">Sem saídas neste mês.</p> }
+      <app-donut-chart [slices]="fatiasCategoria()"
+        ariaLabel="Participação das saídas por categoria neste mês" />
     </section>
     <section class="card"><h2>Fixas × variáveis</h2>
       <p>Fixas: <strong>{{ moeda(fixas()) }}</strong> · Variáveis: <strong>{{ moeda(variaveis()) }}</strong></p>
@@ -67,6 +70,12 @@ export class RelatoriosComponent implements OnInit {
     for (const s of this.saidasMes()) mapa.set(s.categoria, (mapa.get(s.categoria) ?? 0) + Number(s.valor));
     return [...mapa.entries()].map(([categoria, total]) => ({ categoria, total }))
       .sort((a, b) => b.total - a.total);
+  }
+  serieMensal(): MonthTotals[] {
+    return monthlySeries(this.entradas(), this.saidas(), this.mesRef, 6);
+  }
+  fatiasCategoria(): ChartSlice[] {
+    return categorySlices(this.porCategoria(), rotuloCategoria);
   }
   lancamentos(): Array<{ id: number; tipo: string; descricao: string; data: string; categoria: string; valor: number }> {
     return [

@@ -2,11 +2,13 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
+import { ToastService } from '../core/toast.service';
+import { CurrencyMaskDirective } from '../shared/currency-mask.directive';
 import { formatCurrency, mensagemErroApi, mesmoMes, percentual } from '../core/format';
 import { CATEGORIAS_SAIDA } from '../core/models';
 
 @Component({
-  selector: 'app-orcamentos', standalone: true, imports: [FormsModule],
+  selector: 'app-orcamentos', standalone: true, imports: [FormsModule, CurrencyMaskDirective],
   template: `
     <header class="page-head"><div><h1>Orçamentos</h1>
       <p class="muted">Limite mensal por categoria, comparado com as saídas do mês atual.</p></div></header>
@@ -20,7 +22,7 @@ import { CATEGORIAS_SAIDA } from '../core/models';
             [style.width.%]="pct(gasto(cat.valor), limite(cat.valor))"></div></div>
         }
         <form class="inline-form" (ngSubmit)="salvar(cat.valor)">
-          <input type="number" [name]="'limite-' + cat.valor" [(ngModel)]="limites[cat.valor]" min="0.01" step="0.01" placeholder="Limite mensal (R$)">
+          <input appMoeda inputmode="numeric" [name]="'limite-' + cat.valor" [(ngModel)]="limites[cat.valor]" placeholder="Limite mensal (R$)">
           <button class="primary">Salvar limite</button>
           @if (limite(cat.valor)) { <button type="button" class="ghost perigo" (click)="excluir(cat.valor)">Remover</button> }
         </form>
@@ -29,6 +31,7 @@ import { CATEGORIAS_SAIDA } from '../core/models';
 })
 export class OrcamentosComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   readonly categorias = CATEGORIAS_SAIDA;
   limites: Record<string, number> = {};
   private readonly salvos = signal<Record<string, number>>({});
@@ -56,11 +59,11 @@ export class OrcamentosComponent implements OnInit {
   async salvar(cat: string): Promise<void> {
     const valor = Number(this.limites[cat]);
     if (!(valor > 0)) { this.erro.set('Informe um limite maior que zero.'); return; }
-    try { await firstValueFrom(this.api.salvarOrcamento(cat, valor)); await this.carregar(); }
-    catch (e) { this.erro.set(mensagemErroApi(e, 'O orçamento')); }
+    try { await firstValueFrom(this.api.salvarOrcamento(cat, valor)); this.toast.success('Limite salvo.'); await this.carregar(); }
+    catch (e) { this.toast.error(mensagemErroApi(e, 'O orçamento')); }
   }
   async excluir(cat: string): Promise<void> {
-    try { await firstValueFrom(this.api.excluirOrcamento(cat)); await this.carregar(); }
-    catch (e) { this.erro.set(mensagemErroApi(e, 'A remoção do orçamento')); }
+    try { await firstValueFrom(this.api.excluirOrcamento(cat)); this.toast.success('Limite removido.'); await this.carregar(); }
+    catch (e) { this.toast.error(mensagemErroApi(e, 'A remoção do orçamento')); }
   }
 }

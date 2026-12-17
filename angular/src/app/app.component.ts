@@ -1,10 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
+import { ThemeService } from './core/theme.service';
+import { ToastComponent } from './shared/toast.component';
 
 @Component({
   selector: 'app-root', standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastComponent],
   template: `
     @if (auth.user()) {
       <div class="shell">
@@ -22,6 +24,9 @@ import { AuthService } from './core/auth.service';
           </nav>
           <div class="user-box">
             <span>{{ auth.user()?.displayName || auth.user()?.email }}</span>
+            <button class="ghost" (click)="tema.toggle()"
+              [attr.aria-label]="tema.theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'">
+              {{ tema.theme() === 'dark' ? '☀ Tema claro' : '☾ Tema escuro' }}</button>
             <button class="ghost" (click)="sair()">Sair</button>
           </div>
         </aside>
@@ -29,10 +34,13 @@ import { AuthService } from './core/auth.service';
       </div>
     } @else {
       <main class="auth-main"><router-outlet /></main>
-    }`,
+    }
+    <app-toasts />`,
 })
-export class App {
+export class App implements OnInit {
   readonly auth = inject(AuthService);
+  readonly tema = inject(ThemeService);
+  ngOnInit(): void { this.tema.init(); }
   private readonly router = inject(Router);
   async sair(): Promise<void> {
     await this.auth.logout();
