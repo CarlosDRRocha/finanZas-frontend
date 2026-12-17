@@ -1,0 +1,61 @@
+:root {
+  --bg: #0f1226; --panel: #1a1e3a; --panel-2: #22274a; --text: #f4f5fb;
+  --muted: #aab0d6; --accent: #667eea; --accent-2: #764ba2;
+  --ok: #38ef7d; --bad: #ff6a6a; --border: #323866;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: linear-gradient(160deg, var(--bg), #1b1040); color: var(--text); min-height: 100vh; }
+a { color: #9db4ff; }
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+aside { padding: 1.5rem 1rem; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
+.brand { font-size: 1.6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+nav { display: flex; flex-direction: column; gap: .35rem; }
+nav a { color: var(--muted); text-decoration: none; padding: .6rem .8rem; border-radius: .6rem; }
+nav a:hover, nav a.ativo { background: var(--panel-2); color: var(--text); }
+.user-box { margin-top: auto; display: flex; flex-direction: column; gap: .5rem; font-size: .9rem; color: var(--muted); }
+main { padding: 2rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+.auth-main { display: grid; place-items: center; min-height: 100vh; }
+.auth-card { background: var(--panel); border: 1px solid var(--border); border-radius: 1rem;
+  padding: 2rem; width: min(420px, 92vw); }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+h1 { margin: .2rem 0; } h2 { margin-top: 0; font-size: 1.1rem; }
+.muted { color: var(--muted); } .erro { color: var(--bad); } .ok { color: var(--ok); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 1rem;
+  padding: 1.25rem; margin: 1rem 0; }
+.grid { display: grid; gap: 1rem; } .grid.cards { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.grid.cards .card { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.grid.cards strong { font-size: 1.5rem; }
+.grid.form { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+label { display: flex; flex-direction: column; gap: .35rem; font-size: .9rem; color: var(--muted); }
+label.check { flex-direction: row; align-items: center; }
+input, select { background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: .6rem; padding: .65rem .8rem; font: inherit; width: 100%; }
+button { font: inherit; cursor: pointer; border-radius: .6rem; padding: .65rem 1.1rem;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text); }
+button.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border: 0; font-weight: 700; }
+button.ghost { background: transparent; } button.perigo { color: var(--bad); }
+button:disabled { opacity: .6; cursor: wait; }
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.inline-form { display: flex; gap: .6rem; flex-wrap: wrap; margin: .8rem 0; }
+.inline-form input { flex: 1 1 160px; }
+.month-nav { display: flex; gap: .4rem; } .month-nav button { width: 2.6rem; font-size: 1.2rem; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: flex; align-items: center; gap: 1rem; padding: .8rem 0;
+  border-bottom: 1px solid var(--border); }
+.list li > div { flex: 1; display: flex; flex-direction: column; }
+.list small { color: var(--muted); } .inativo { opacity: .55; }
+.positivo { color: var(--ok); } .negativo { color: var(--bad); }
+.bar { background: var(--panel-2); border-radius: 999px; height: .7rem; overflow: hidden; flex: 1; }
+.bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); }
+.bar > div.alerta { background: linear-gradient(90deg, #f7971e, var(--bad)); }
+.bar-row { display: flex; align-items: center; gap: 1rem; margin: .6rem 0; }
+.bar-row span { min-width: 130px; } .row-between { display: flex; justify-content: space-between; gap: 1rem; }
+.file input { margin-top: .4rem; }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; }
+  nav { flex-direction: row; flex-wrap: wrap; }
+  main { padding: 1rem; }
+}

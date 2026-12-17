@@ -1,0 +1,41 @@
+name: Angular CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'angular/**'
+      - '.github/workflows/angular-ci.yml'
+  pull_request:
+    paths:
+      - 'angular/**'
+      - '.github/workflows/angular-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: angular-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: angular
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: angular/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit tests
+        run: npm run test:ci
+      - name: Production build
+        run: npm run build
