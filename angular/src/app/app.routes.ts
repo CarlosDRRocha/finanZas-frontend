@@ -1,0 +1,30 @@
+import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth.guard';
+
+export const routes: Routes = [
+  { path: 'login', canActivate: [guestGuard], title: 'Entrar · FinanZas',
+    loadComponent: () => import('./features/auth.component').then((m) => m.LoginComponent) },
+  { path: 'cadastro', canActivate: [guestGuard], title: 'Criar conta · FinanZas',
+    loadComponent: () => import('./features/auth.component').then((m) => m.CadastroComponent) },
+  { path: 'esqueci-senha', canActivate: [guestGuard], title: 'Esqueci minha senha · FinanZas',
+    loadComponent: () => import('./features/auth.component').then((m) => m.EsqueciSenhaComponent) },
+  { path: '', canActivate: [authGuard], title: 'Dashboard · FinanZas',
+    loadComponent: () => import('./features/dashboard.component').then((m) => m.DashboardComponent) },
+  { path: 'entradas', canActivate: [authGuard], title: 'Entradas · FinanZas',
+    resolve: { tipo: () => 'entrada' },
+    loadComponent: () => import('./features/transacoes.component').then((m) => m.TransacoesComponent) },
+  { path: 'saidas', canActivate: [authGuard], title: 'Saídas · FinanZas',
+    resolve: { tipo: () => 'saida' },
+    loadComponent: () => import('./features/transacoes.component').then((m) => m.TransacoesComponent) },
+  { path: 'metas', canActivate: [authGuard], title: 'Metas · FinanZas',
+    loadComponent: () => import('./features/metas.component').then((m) => m.MetasComponent) },
+  { path: 'orcamentos', canActivate: [authGuard], title: 'Orçamentos · FinanZas',
+    loadComponent: () => import('./features/orcamentos.component').then((m) => m.OrcamentosComponent) },
+  { path: 'recorrentes', canActivate: [authGuard], title: 'Recorrências · FinanZas',
+    loadComponent: () => import('./features/recorrentes.component').then((m) => m.RecorrentesComponent) },
+  { path: 'relatorios', canActivate: [authGuard], title: 'Relatórios · FinanZas',
+    loadComponent: () => import('./features/relatorios.component').then((m) => m.RelatoriosComponent) },
+  { path: 'configuracoes', canActivate: [authGuard], title: 'Configurações · FinanZas',
+    loadComponent: () => import('./features/configuracoes.component').then((m) => m.ConfiguracoesComponent) },
+  { path: '**', redirectTo: '' },
+];
