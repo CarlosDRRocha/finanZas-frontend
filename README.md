@@ -1,5 +1,7 @@
 # FinanZas Frontend
 
+[![CI](https://github.com/CarlosDRRocha/finanZas-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosDRRocha/finanZas-frontend/actions/workflows/ci.yml)
+
 Web dashboard for **FinanZas**, a personal finance manager for Brazilian users
 (UI in PT-BR, amounts in BRL). It consumes the
 [FinanZas backend API](https://github.com/dimitrimonteiro/finanZas-backend)
@@ -104,7 +106,6 @@ src/
 - Migrate Create React App → Vite (CRA is unmaintained; bundle is ~600 kB gzip)
 - TypeScript, route-level code splitting
 - Server-side month filtering/pagination instead of loading full history
-- CI with GitHub Actions (build + test)
 
 ## Related repositories
 
