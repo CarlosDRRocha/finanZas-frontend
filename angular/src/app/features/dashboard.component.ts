@@ -4,9 +4,12 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { formatCurrency, mensagemErroApi, mesISO, percentual, rotuloMes } from '../core/format';
 import { rotuloCategoria, type InsightsResumo, type LancamentoRapido } from '../core/models';
+import { categorySlices, type ChartSlice, type MonthTotals } from '../core/charts';
+import { ToastService } from '../core/toast.service';
+import { BarChartComponent, DonutChartComponent } from '../shared/charts.component';
 
 @Component({
-  selector: 'app-dashboard', standalone: true, imports: [FormsModule],
+  selector: 'app-dashboard', standalone: true, imports: [FormsModule, BarChartComponent, DonutChartComponent],
   template: `
     <header class="page-head">
       <div><h1>Dashboard</h1><p class="muted">{{ rotuloMes(mesRef) }}</p></div>
@@ -27,6 +30,9 @@ import { rotuloCategoria, type InsightsResumo, type LancamentoRapido } from '../
         @if (!r.confirmado) { <button class="primary" (click)="confirmar()">Confirmar lançamento</button> }
         @else { <p class="ok">Lançamento salvo.</p> }
       }
+      <div class="actions">
+        <button class="ghost" (click)="desfazer()">Desfazer último lançamento</button>
+      </div>
     </section>
     @if (erro()) { <p class="erro">{{ erro() }}</p> }
     @if (carregando()) { <p class="muted">Carregando resumo…</p> }
@@ -38,12 +44,14 @@ import { rotuloCategoria, type InsightsResumo, type LancamentoRapido } from '../
         <article class="card"><span>Pode gastar</span><strong>{{ moeda(i.podeGastar) }}</strong></article>
       </section>
       <section class="card">
+        <h2>Entradas × saídas</h2>
+        <app-bar-chart [data]="comparativo(i)"
+          ariaLabel="Entradas e saídas do mês atual comparadas ao mês anterior" />
+      </section>
+      <section class="card">
         <h2>Gastos por categoria</h2>
-        @for (c of i.gastosPorCategoria; track c.categoria) {
-          <div class="bar-row"><span>{{ categoria(c.categoria) }}</span>
-            <div class="bar"><div [style.width.%]="pct(c.total, i.totalSaidas)"></div></div>
-            <strong>{{ moeda(c.total) }}</strong></div>
-        } @empty { <p class="muted">Sem gastos neste mês.</p> }
+        <app-donut-chart [slices]="fatiasGastos(i)"
+          ariaLabel="Participação dos gastos por categoria neste mês" />
       </section>
       <section class="card">
         <h2>Orçamentos</h2>
@@ -57,6 +65,7 @@ import { rotuloCategoria, type InsightsResumo, type LancamentoRapido } from '../
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   mesRef = new Date();
   texto = '';
   readonly insights = signal<InsightsResumo | null>(null);
@@ -89,7 +98,26 @@ export class DashboardComponent implements OnInit {
   async confirmar(): Promise<void> {
     try {
       this.rascunho.set(await firstValueFrom(this.api.lancamentoRapido(this.texto, true)));
-      this.texto = ''; await this.carregar();
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'O lançamento rápido')); }
+      this.texto = ''; this.toast.success('Lançamento salvo.');
+      await this.carregar();
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'O lançamento rápido')); }
+  }
+  async desfazer(): Promise<void> {
+    try {
+      await firstValueFrom(this.api.desfazerUltimo());
+      this.rascunho.set(null);
+      this.toast.success('Último lançamento desfeito.');
+      await this.carregar();
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'Desfazer o último lançamento')); }
+  }
+  fatiasGastos(i: InsightsResumo): ChartSlice[] {
+    return categorySlices(i.gastosPorCategoria, rotuloCategoria);
+  }
+  comparativo(i: InsightsResumo): MonthTotals[] {
+    const anterior = i.comparativoMesAnterior;
+    const atual: MonthTotals = { label: 'Este mês', entradas: i.totalEntradas, saidas: i.totalSaidas };
+    return anterior
+      ? [{ label: 'Mês anterior', entradas: anterior.totalEntradas, saidas: anterior.totalSaidas }, atual]
+      : [atual];
   }
 }

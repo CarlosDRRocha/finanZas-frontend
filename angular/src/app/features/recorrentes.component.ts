@@ -2,6 +2,8 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
+import { ToastService } from '../core/toast.service';
+import { CurrencyMaskDirective } from '../shared/currency-mask.directive';
 import { formatCurrency, mensagemErroApi } from '../core/format';
 import { CATEGORIAS_SAIDA, rotuloCategoria, type Recorrente, type RecorrenteInput } from '../core/models';
 
@@ -11,7 +13,7 @@ const VAZIO: RecorrenteInput = {
 };
 
 @Component({
-  selector: 'app-recorrentes', standalone: true, imports: [FormsModule],
+  selector: 'app-recorrentes', standalone: true, imports: [FormsModule, CurrencyMaskDirective],
   template: `
     <header class="page-head"><div><h1>Recorrências</h1>
       <p class="muted">Lançamentos que se repetem todo mês.</p></div>
@@ -19,7 +21,7 @@ const VAZIO: RecorrenteInput = {
     <section class="card"><h2>{{ editando() ? 'Editar' : 'Nova recorrência' }}</h2>
       <form class="grid form" (ngSubmit)="salvar()">
         <label>Descrição <input name="descricao" [(ngModel)]="form.descricao" required></label>
-        <label>Valor (R$) <input type="number" name="valor" [(ngModel)]="form.valor" min="0.01" step="0.01" required></label>
+        <label>Valor (R$) <input appMoeda inputmode="numeric" name="valor" [(ngModel)]="form.valor" placeholder="0,00" required></label>
         <label>Tipo <select name="tipoTransacao" [(ngModel)]="form.tipoTransacao">
           <option value="saida">Saída</option><option value="entrada">Entrada</option></select></label>
         <label>Categoria <select name="categoriaSaida" [(ngModel)]="form.categoriaSaida">
@@ -47,6 +49,7 @@ const VAZIO: RecorrenteInput = {
 })
 export class RecorrentesComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   readonly categorias = CATEGORIAS_SAIDA;
   form: RecorrenteInput = { ...VAZIO };
   readonly itens = signal<Recorrente[]>([]);
@@ -67,20 +70,21 @@ export class RecorrentesComponent implements OnInit {
       const atual = this.editando();
       if (atual) await firstValueFrom(this.api.atualizarRecorrente(atual.id, body));
       else await firstValueFrom(this.api.criarRecorrente(body));
+      this.toast.success(atual ? 'Recorrência atualizada.' : 'Recorrência criada.');
       this.cancelar(); await this.carregar();
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'A recorrência')); }
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'A recorrência')); }
   }
   async alternar(r: Recorrente): Promise<void> {
-    try { await firstValueFrom(this.api.atualizarRecorrente(r.id, { ...r, ativa: !r.ativa })); await this.carregar(); }
-    catch (e) { this.erro.set(mensagemErroApi(e, 'A recorrência')); }
+    try { await firstValueFrom(this.api.atualizarRecorrente(r.id, { ...r, ativa: !r.ativa })); this.toast.success(r.ativa ? 'Recorrência pausada.' : 'Recorrência ativada.'); await this.carregar(); }
+    catch (e) { this.toast.error(mensagemErroApi(e, 'A recorrência')); }
   }
   async excluir(r: Recorrente): Promise<void> {
     if (!confirm(`Excluir "${r.descricao}"?`)) return;
-    try { await firstValueFrom(this.api.excluirRecorrente(r.id)); await this.carregar(); }
+    try { await firstValueFrom(this.api.excluirRecorrente(r.id)); this.toast.success('Recorrência excluída.'); await this.carregar(); }
     catch (e) { this.erro.set(mensagemErroApi(e, 'A exclusão')); }
   }
   async gerar(): Promise<void> {
-    try { await firstValueFrom(this.api.gerarRecorrentes()); this.ok.set('Recorrências do mês geradas.'); }
+    try { await firstValueFrom(this.api.gerarRecorrentes()); this.toast.success('Recorrências do mês geradas.'); }
     catch (e) { this.erro.set(mensagemErroApi(e, 'A geração de recorrências')); }
   }
 }

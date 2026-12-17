@@ -1,4 +1,4 @@
-# FinanZas — Angular + TypeScript (migração, fase 1)
+# FinanZas — Angular + TypeScript (migração, fases 1 e 2)
 
 Nova versão do frontend do **FinanZas** em **Angular 22 + TypeScript strict**,
 com standalone components, rotas lazy-loaded, HttpClient tipado e Firebase Auth.
@@ -17,15 +17,24 @@ nada do React foi removido nesta fase.
   esqueci-senha, guard de rotas e interceptor que anexa o ID token
   (`Authorization: Bearer …`) só nas chamadas à API do FinanZas.
 - **Dashboard**: insights do mês (`GET /insights/resumo?mes=YYYY-MM`),
-  lançamento rápido com rascunho + confirmação (`POST /lancamentos/rapido`)
-  e geração das recorrências do mês.
+  lançamento rápido com rascunho + confirmação (`POST /lancamentos/rapido`),
+  desfazer último lançamento (`POST /lancamentos/desfazer-ultimo`),
+  geração das recorrências do mês e **gráficos SVG** (entradas × saídas
+  vs. mês anterior e donut de gastos por categoria).
 - **Entradas e saídas**: listar, criar, editar e excluir, com navegação por mês
   e total do mês (componente compartilhado e tipado).
 - **Metas**: CRUD, progresso, aportes (criar, listar histórico, excluir).
 - **Orçamentos**: limite por categoria, gasto do mês e barra de uso (alerta ≥ 80%).
 - **Recorrências**: CRUD, pausar/ativar e gerar lançamentos do mês.
-- **Relatórios**: totais, saldo, taxa de poupança, gastos por categoria,
-  fixas × variáveis e lançamentos do mês.
+- **Relatórios**: totais, saldo, taxa de poupança, **gráfico de barras dos
+  últimos 6 meses**, donut de saídas por categoria, fixas × variáveis e
+  lançamentos do mês.
+- **Toasts** de sucesso/erro nas ações principais (lançamentos, metas,
+  orçamentos, recorrências, lançamento rápido e desfazer).
+- **Máscara de moeda BRL** nos campos de valor (`1.234,56`), com o modelo
+  continuando `number` para a API.
+- **Tema claro/escuro** com variáveis CSS, persistido em `localStorage` e
+  respeitando `prefers-color-scheme` na primeira visita.
 - **Configurações**: nome, senha e e-mail (com reautenticação), vínculo do
   WhatsApp (gerar código `CONECTAR`, listar, desvincular) e exportação/
   importação CSV (`GET /export/transacoes.csv`, `POST /import/transacoes`).
@@ -75,18 +84,18 @@ src/app/
 
 ## Status da migração e lacunas de paridade (honesto)
 
-Fase 1 é funcional, mas ainda não é paridade total com o React:
+Fases 1 e 2 funcionais, mas ainda não é paridade total com o React:
 
-- Sem gráficos (Recharts no React): relatórios usam barras em CSS puro.
-- Sem notificações in-app/sino, toasts nem animações (Chakra/Framer Motion).
+- Gráficos são SVG próprios (sem Recharts): barras agrupadas e donut com
+  legenda, valores em BRL e rótulos acessíveis.
+- Toasts cobrem sucesso/erro das ações principais; o sino de notificações
+  do React (alertas gerados no cliente a partir de entradas/saídas/
+  orçamentos/metas, sem endpoint próprio no backend) ainda não foi portado.
 - Sem exportação em PDF/JSON das configurações (CSV do backend já funciona).
-- Sem máscara de moeda nos inputs nem date picker customizado
-  (inputs nativos `number`/`date`).
-- Tema único escuro; sem alternância claro/escuro.
-- Testes cobrem formatação/datas e o mapeamento de endpoints do
-  `ApiService`; faltam testes de componentes e e2e.
+- Máscara de moeda BRL nos inputs de valor; date picker continua nativo.
+- Tema claro/escuro com alternância no menu lateral.
+- Testes unitários cobrem formatação/datas, mapeamento de endpoints,
+  transformação de dados dos gráficos, máscara de moeda e o serviço de
+  toasts; faltam testes de componentes e e2e.
 - O app ainda não foi validado contra um backend + Firebase reais de ponta
-  a ponta (build e testes unitários passam; ver PR-DESCRIPTION.md).
-
-Próximos passos sugeridos: validar contra o backend real, gráficos,
-notificações, PDF, e só então substituir o React na raiz.
+  a ponta (build e testes unitários passam).

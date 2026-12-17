@@ -2,18 +2,20 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../core/api.service';
+import { ToastService } from '../core/toast.service';
+import { CurrencyMaskDirective } from '../shared/currency-mask.directive';
 import { diasAte, formatCurrency, formatDateBR, hojeISO, mensagemErroApi, percentual } from '../core/format';
 import type { Aporte, Meta } from '../core/models';
 
 @Component({
-  selector: 'app-metas', standalone: true, imports: [FormsModule],
+  selector: 'app-metas', standalone: true, imports: [FormsModule, CurrencyMaskDirective],
   template: `
     <header class="page-head"><h1>Metas</h1></header>
     <section class="card"><h2>{{ editando() ? 'Editar meta' : 'Nova meta' }}</h2>
       <form class="grid form" (ngSubmit)="salvar()">
         <label>Nome <input name="nomeMeta" [(ngModel)]="form.nomeMeta" required></label>
-        <label>Objetivo (R$) <input type="number" name="valorObjetivo" [(ngModel)]="form.valorObjetivo" min="0.01" step="0.01" required></label>
-        <label>Já economizado (R$) <input type="number" name="valorAtual" [(ngModel)]="form.valorAtual" min="0" step="0.01"></label>
+        <label>Objetivo (R$) <input appMoeda inputmode="numeric" name="valorObjetivo" [(ngModel)]="form.valorObjetivo" placeholder="0,00" required></label>
+        <label>Já economizado (R$) <input appMoeda inputmode="numeric" name="valorAtual" [(ngModel)]="form.valorAtual" placeholder="0,00"></label>
         <label>Data limite <input type="date" name="dataLimite" [(ngModel)]="form.dataLimite"></label>
         <label>Categoria <input name="categoria" [(ngModel)]="form.categoria"></label>
         <div class="actions"><button class="primary">{{ editando() ? 'Salvar' : 'Criar meta' }}</button>
@@ -29,7 +31,7 @@ import type { Aporte, Meta } from '../core/models';
         <p class="muted">{{ pct(meta.valorAtual, meta.valorObjetivo).toFixed(0) }}%
           @if (meta.dataLimite) { · até {{ dataBR(meta.dataLimite) }} ({{ dias(meta.dataLimite) }} dias) }</p>
         <form class="inline-form" (ngSubmit)="aportar(meta)">
-          <input type="number" [name]="'aporte-' + meta.id" [(ngModel)]="aporteValor[meta.id]" min="0.01" step="0.01" placeholder="Valor do aporte" required>
+          <input appMoeda inputmode="numeric" [name]="'aporte-' + meta.id" [(ngModel)]="aporteValor[meta.id]" placeholder="Valor do aporte (R$)" required>
           <input type="date" [name]="'aporte-data-' + meta.id" [(ngModel)]="aporteData[meta.id]" required>
           <button class="primary">Aportar</button>
         </form>
@@ -52,6 +54,7 @@ import type { Aporte, Meta } from '../core/models';
 })
 export class MetasComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
   form = { nomeMeta: '', valorObjetivo: 0, valorAtual: 0, dataLimite: '', categoria: 'viagem' };
   aporteValor: Record<number, number> = {};
   aporteData: Record<number, string> = {};
@@ -80,12 +83,13 @@ export class MetasComponent implements OnInit {
       const atual = this.editando();
       if (atual) await firstValueFrom(this.api.atualizarMeta(atual.id, body));
       else await firstValueFrom(this.api.criarMeta(body));
+      this.toast.success(atual ? 'Meta atualizada.' : 'Meta criada.');
       this.cancelar(); await this.carregar();
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'A meta')); }
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'A meta')); }
   }
   async excluir(meta: Meta): Promise<void> {
     if (!confirm(`Excluir a meta "${meta.nomeMeta}"?`)) return;
-    try { await firstValueFrom(this.api.excluirMeta(meta.id)); await this.carregar(); }
+    try { await firstValueFrom(this.api.excluirMeta(meta.id)); this.toast.success('Meta excluída.'); await this.carregar(); }
     catch (e) { this.erro.set(mensagemErroApi(e, 'A exclusão')); }
   }
   async aportar(meta: Meta): Promise<void> {
@@ -94,9 +98,10 @@ export class MetasComponent implements OnInit {
         valor: Number(this.aporteValor[meta.id]), data: this.aporteData[meta.id] || hojeISO(),
         descricao: `Aporte para ${meta.nomeMeta}`,
       }));
+      this.toast.success('Aporte registrado.');
       await this.carregar();
       if (this.aportesDe() === meta.id) await this.verAportes(meta, true);
-    } catch (e) { this.erro.set(mensagemErroApi(e, 'O aporte')); }
+    } catch (e) { this.toast.error(mensagemErroApi(e, 'O aporte')); }
   }
   async verAportes(meta: Meta, manter = false): Promise<void> {
     if (!manter && this.aportesDe() === meta.id) { this.aportesDe.set(null); return; }

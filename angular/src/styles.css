@@ -5,7 +5,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: linear-gradient(160deg, var(--bg), #1b1040); color: var(--text); min-height: 100vh; }
+  background: linear-gradient(160deg, var(--bg), var(--bg-2, #1b1040)); color: var(--text); min-height: 100vh; }
 a { color: #9db4ff; }
 .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 aside { padding: 1.5rem 1rem; border-right: 1px solid var(--border);
@@ -59,3 +59,31 @@ button:disabled { opacity: .6; cursor: wait; }
   nav { flex-direction: row; flex-wrap: wrap; }
   main { padding: 1rem; }
 }
+
+:root { --bg-2: #1b1040; --link: #9db4ff; }
+a { color: var(--link); }
+:root[data-theme='light'] {
+  --bg: #f4f6fb; --bg-2: #e6ebf7; --panel: #ffffff; --panel-2: #eef1f9;
+  --text: #1c2138; --muted: #5a6182; --border: #d4daea; --link: #3b5bdb;
+  --ok: #0a8a4a; --bad: #d64545;
+}
+.chart { width: 100%; height: auto; }
+.bar-entrada { fill: var(--ok); } .bar-saida { fill: var(--bad); }
+.chart-label { fill: var(--muted); font-size: 12px; }
+.chart-legend { display: flex; gap: .5rem; align-items: center; color: var(--muted); }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; }
+.dot.entrada { background: var(--ok); } .dot.saida { background: var(--bad); }
+.donut-wrap { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+.donut { width: 190px; height: 190px; }
+.donut-total { fill: var(--text); font-weight: 700; font-size: 15px; }
+.chart-legend-list { list-style: none; margin: 0; padding: 0; display: flex;
+  flex-direction: column; gap: .45rem; }
+.toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 50;
+  display: flex; flex-direction: column; gap: .5rem; max-width: min(380px, 92vw); }
+.toast { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: .7rem; padding: .8rem 1rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: toast-in .25s ease; }
+.toast.success { border-left-color: var(--ok); }
+.toast.error { border-left-color: var(--bad); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
