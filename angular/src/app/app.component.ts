@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
 import { ToastComponent } from './shared/toast.component';
+import { InstallPromptService } from './core/install-prompt.service';
 
 @Component({
   selector: 'app-root', standalone: true,
@@ -27,6 +28,9 @@ import { ToastComponent } from './shared/toast.component';
             <button class="ghost" (click)="tema.toggle()"
               [attr.aria-label]="tema.theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'">
               {{ tema.theme() === 'dark' ? '☀ Tema claro' : '☾ Tema escuro' }}</button>
+            @if (install.canInstall()) {
+              <button class="ghost" (click)="install.install()">Instalar app</button>
+            }
             <button class="ghost" (click)="sair()">Sair</button>
           </div>
         </aside>
@@ -38,12 +42,19 @@ import { ToastComponent } from './shared/toast.component';
     } @else {
       <main class="auth-main"><router-outlet /></main>
     }
+    @if (!auth.user() && install.canInstall()) {
+      <button class="install-fab" (click)="install.install()">Instalar app</button>
+    }
+    @if (!auth.user() && install.isIos() && !install.installed()) {
+      <p class="install-hint">Para instalar no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
+    }
     <app-toasts />`,
 })
 export class App implements OnInit {
   readonly auth = inject(AuthService);
   readonly tema = inject(ThemeService);
-  ngOnInit(): void { this.tema.init(); }
+  readonly install = inject(InstallPromptService);
+  ngOnInit(): void { this.tema.init(); this.install.init(); }
   private readonly router = inject(Router);
   async sair(): Promise<void> {
     await this.auth.logout();
