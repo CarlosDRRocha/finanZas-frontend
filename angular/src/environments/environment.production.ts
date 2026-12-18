@@ -1,16 +1,20 @@
 export const environment = {
   production: true,
   demo: false,
-  // Example production backend (same default the React app used).
-  // Replace with your own deployment before publishing.
-  apiUrl: 'https://finanzas-backend-rmik.onrender.com/api',
+  // Backend real publicado no Render (plano gratuito: pode demorar ~1 min
+  // para acordar na primeira requisicao apos inatividade).
+  apiUrl: 'https://finanzas-backend-6dup.onrender.com/api',
   whatsappNumber: '',
+  // Configuracao web publica do Firebase (projeto finanzas-265db).
+  // A apiKey web e publica por natureza; a seguranca vem das regras do
+  // Firebase e da validacao do ID token no backend.
   firebase: {
-    apiKey: 'REPLACE_WITH_YOUR_FIREBASE_API_KEY',
-    authDomain: 'your-project.firebaseapp.com',
-    projectId: 'your-project',
-    storageBucket: 'your-project.firebasestorage.app',
-    messagingSenderId: '000000000000',
-    appId: '1:000000000000:web:replace-me',
+    apiKey: 'AIzaSyClj2AJRDKmYoyt8P447OeZoPhN62FrRPc',
+    authDomain: 'finanzas-265db.firebaseapp.com',
+    projectId: 'finanzas-265db',
+    storageBucket: 'finanzas-265db.firebasestorage.app',
+    messagingSenderId: '378315059549',
+    appId: '1:378315059549:web:022bba894c6ef4a4ccb8b4',
+    measurementId: 'G-BG0J4GKJDM',
   },
 };
