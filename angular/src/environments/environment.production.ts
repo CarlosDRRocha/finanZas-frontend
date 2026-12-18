@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
+  demo: false,
   // Example production backend (same default the React app used).
   // Replace with your own deployment before publishing.
   apiUrl: 'https://finanzas-backend-rmik.onrender.com/api',

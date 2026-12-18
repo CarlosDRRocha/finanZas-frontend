@@ -30,7 +30,10 @@ import { ToastComponent } from './shared/toast.component';
             <button class="ghost" (click)="sair()">Sair</button>
           </div>
         </aside>
-        <main><router-outlet /></main>
+        <main>
+          @if (auth.demo) { <p class="demo-banner">Modo demonstração — dados de exemplo, nada é salvo no servidor.</p> }
+          <router-outlet />
+        </main>
       </div>
     } @else {
       <main class="auth-main"><router-outlet /></main>

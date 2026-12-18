@@ -11,6 +11,21 @@ nada do React foi removido nesta fase.
 > Este diretório é a migração feita no fork de Carlos Daniel Ribeiro Rocha,
 > com crédito ao autor original.
 
+## Demo pública
+
+**https://carlosdrrocha.github.io/finanZas-frontend/** — build de
+demonstração publicado no GitHub Pages, sem login e sem backend: clique em
+**Entrar na demo** e navegue com dados de exemplo em memória (dashboard com
+gráficos, CRUD de lançamentos, metas, orçamentos, recorrências e relatórios
+funcionando; recarregar a página restaura os dados iniciais).
+
+Como funciona: a configuração `demo` (`ng build --configuration demo`) troca
+o ambiente por `environment.demo.ts` (`demo: true`), o que ativa um
+interceptor que responde às chamadas da API a partir de dados de exemplo
+(`demo-data.service.ts`) e um login de demonstração sem Firebase. Fora do
+build demo, o comportamento é o normal (Firebase + backend real). O deploy é
+automático a cada push na `main` pelo workflow do GitHub Pages.
+
 ## O que já funciona
 
 - **Autenticação Firebase**: login (e-mail/senha e Google), cadastro,

@@ -1,14 +1,17 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
+import { demoInterceptor } from './core/demo.interceptor';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    // Hash URLs keep refresh/deep links working on GitHub Pages (demo build).
+    provideRouter(routes, withComponentInputBinding(), ...(environment.demo ? [withHashLocation()] : [])),
+    provideHttpClient(withFetch(), withInterceptors([demoInterceptor, authInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
   ],
 };
