@@ -11,20 +11,25 @@ nada do React foi removido nesta fase.
 > Este diretório é a migração feita no fork de Carlos Daniel Ribeiro Rocha,
 > com crédito ao autor original.
 
-## Demo pública
+## App publicado
 
-**https://carlosdrrocha.github.io/finanZas-frontend/** — build de
-demonstração publicado no GitHub Pages, sem login e sem backend: clique em
-**Entrar na demo** e navegue com dados de exemplo em memória (dashboard com
-gráficos, CRUD de lançamentos, metas, orçamentos, recorrências e relatórios
-funcionando; recarregar a página restaura os dados iniciais).
+**https://carlosdrrocha.github.io/finanZas-frontend/** — build de produção
+publicado no GitHub Pages, ligado ao backend real no Render
+(`https://finanzas-backend-6dup.onrender.com/api`, plano gratuito: a primeira
+requisição após inatividade pode demorar ~1 min para acordar o serviço) e ao
+Firebase Auth do projeto `finanzas-265db`. Cadastre-se ou entre com sua conta
+para usar o sistema de verdade.
 
-Como funciona: a configuração `demo` (`ng build --configuration demo`) troca
-o ambiente por `environment.demo.ts` (`demo: true`), o que ativa um
-interceptor que responde às chamadas da API a partir de dados de exemplo
-(`demo-data.service.ts`) e um login de demonstração sem Firebase. Fora do
-build demo, o comportamento é o normal (Firebase + backend real). O deploy é
-automático a cada push na `main` pelo workflow do GitHub Pages.
+## Modo demonstração
+
+Continua disponível para avaliação sem cadastro: a configuração `demo`
+(`ng build --configuration demo`) troca o ambiente por
+`environment.demo.ts` (`demo: true`), o que ativa um interceptor que responde
+às chamadas da API a partir de dados de exemplo em memória
+(`demo-data.service.ts`) e um login de demonstração sem Firebase (botão
+**Entrar na demo**, banner de aviso; recarregar a página restaura os dados
+iniciais). O build de produção não mostra o botão nem o banner de demo. O
+deploy no Pages é automático a cada push na `main`.
 
 ## O que já funciona
 
@@ -75,16 +80,17 @@ npm run test:ci    # testes unitários (Vitest)
 ## Configuração
 
 - **API**: `src/environments/environment.ts` (`apiUrl`, padrão
-  `http://localhost:8080/api`). A configuração de produção
-  (`environment.production.ts`, aplicada via `fileReplacements`) traz como
-  exemplo o backend público usado pelo app React; troque pelo seu deploy.
-- **Firebase**: os arquivos de ambiente trazem apenas placeholders
-  (`REPLACE_WITH_YOUR_FIREBASE_API_KEY` etc.). Crie um projeto no
-  [Firebase Console](https://console.firebase.google.com), ative
-  Authentication (e-mail/senha e Google) e cole a configuração do seu app
-  web em `environment.ts` / `environment.production.ts`. As chaves do projeto
-  original **não** foram copiadas. O backend valida o ID token, então o
-  `projectId` precisa ser o mesmo configurado nele (`FIREBASE_PROJECT_ID`).
+  `http://localhost:8080/api` para desenvolvimento). A configuração de
+  produção (`environment.production.ts`, aplicada via `fileReplacements`)
+  aponta para o backend publicado no Render e usa `baseHref`
+  `/finanZas-frontend/` com rotas em hash, para funcionar no subcaminho do
+  GitHub Pages (refresh e links diretos sem 404).
+- **Firebase**: produção usa a configuração web pública do projeto
+  `finanzas-265db` (a `apiKey` web é pública por natureza). O ambiente de
+  desenvolvimento continua com placeholders: para rodar localmente com login
+  real, cole a configuração do seu app web em `environment.ts`. As chaves do
+  projeto original **não** foram copiadas. O backend valida o ID token, então
+  o `projectId` precisa ser o mesmo configurado nele (`FIREBASE_PROJECT_ID`).
 - **WhatsApp**: `whatsappNumber` (só dígitos, com DDI+DDD) habilita o atalho
   para o bot; vazio oculta o link.
 
@@ -112,5 +118,6 @@ Fases 1 e 2 funcionais, mas ainda não é paridade total com o React:
 - Testes unitários cobrem formatação/datas, mapeamento de endpoints,
   transformação de dados dos gráficos, máscara de moeda e o serviço de
   toasts; faltam testes de componentes e e2e.
-- O app ainda não foi validado contra um backend + Firebase reais de ponta
-  a ponta (build e testes unitários passam).
+- Backend real publicado no Render e Firebase próprio configurados no build
+  de produção; a validação ponta a ponta com conta real (cadastro, login,
+  CRUD) é o passo seguinte ao deploy.

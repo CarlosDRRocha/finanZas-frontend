@@ -9,8 +9,9 @@ import { environment } from '../environments/environment';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Hash URLs keep refresh/deep links working on GitHub Pages (demo build).
-    provideRouter(routes, withComponentInputBinding(), ...(environment.demo ? [withHashLocation()] : [])),
+    // Hash URLs keep refresh/deep links working on GitHub Pages
+    // (production and demo builds are served from a subpath there).
+    provideRouter(routes, withComponentInputBinding(), ...(environment.production ? [withHashLocation()] : [])),
     provideHttpClient(withFetch(), withInterceptors([demoInterceptor, authInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
   ],
