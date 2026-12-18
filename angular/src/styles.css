@@ -10,7 +10,10 @@ a { color: #9db4ff; }
 .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 aside { padding: 1.5rem 1rem; border-right: 1px solid var(--border);
   display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
-.brand { font-size: 1.6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: .55rem; font-size: 1.6rem; font-weight: 800; color: var(--text); text-decoration: none; }
+.brand-icon { width: 2rem; height: 2rem; border-radius: .5rem; }
+.auth-logo { display: block; width: 140px; height: auto; margin: 0 auto .75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 nav { display: flex; flex-direction: column; gap: .35rem; }
 nav a { color: var(--muted); text-decoration: none; padding: .6rem .8rem; border-radius: .6rem; }
 nav a:hover, nav a.ativo { background: var(--panel-2); color: var(--text); }
