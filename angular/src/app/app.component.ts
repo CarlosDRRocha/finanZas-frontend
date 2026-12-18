@@ -11,7 +11,7 @@ import { ToastComponent } from './shared/toast.component';
     @if (auth.user()) {
       <div class="shell">
         <aside>
-          <a class="brand" routerLink="/">FinanZas</a>
+          <a class="brand" routerLink="/"><img class="brand-icon" src="finanzas_icon.svg" alt="">FinanZas</a>
           <nav>
             <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
             <a routerLink="/entradas" routerLinkActive="ativo">Entradas</a>

@@ -22,7 +22,8 @@ function erroFirebase(error: unknown): string {
   selector: 'app-login', standalone: true, imports: [FormsModule, RouterLink],
   template: `
     <section class="auth-card">
-      <h1>FinanZas</h1><p class="muted">Entre para ver suas finanças.</p>
+      <img class="auth-logo" src="finanzas_logo.svg" alt="FinanZas">
+      <h1 class="sr-only">FinanZas</h1><p class="muted">Entre para ver suas finanças.</p>
       <form (ngSubmit)="entrar()">
         <label>E-mail <input type="email" name="email" [(ngModel)]="email" required autocomplete="email"></label>
         <label>Senha <input type="password" name="senha" [(ngModel)]="senha" required autocomplete="current-password"></label>
@@ -54,6 +55,7 @@ export class LoginComponent {
   selector: 'app-cadastro', standalone: true, imports: [FormsModule, RouterLink],
   template: `
     <section class="auth-card">
+      <img class="auth-logo" src="finanzas_logo.svg" alt="FinanZas">
       <h1>Criar conta</h1><p class="muted">Comece a organizar seu dinheiro.</p>
       <form (ngSubmit)="cadastrar()">
         <label>Nome <input name="nome" [(ngModel)]="nome" autocomplete="name"></label>
@@ -84,6 +86,7 @@ export class CadastroComponent {
   selector: 'app-esqueci-senha', standalone: true, imports: [FormsModule, RouterLink],
   template: `
     <section class="auth-card">
+      <img class="auth-logo" src="finanzas_logo.svg" alt="FinanZas">
       <h1>Esqueci minha senha</h1>
       <p class="muted">Enviamos um link de redefinição para o seu e-mail.</p>
       <form (ngSubmit)="enviar()">
