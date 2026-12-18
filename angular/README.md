@@ -20,6 +20,21 @@ requisição após inatividade pode demorar ~1 min para acordar o serviço) e ao
 Firebase Auth do projeto `finanzas-265db`. Cadastre-se ou entre com sua conta
 para usar o sistema de verdade.
 
+## Instalar como app (PWA)
+
+O FinanZas é um PWA instalável, sem loja de aplicativos:
+
+- **Android (Chrome)**: abra https://carlosdrrocha.github.io/finanZas-frontend/,
+  toque no botão **Instalar app** (ou no menu ⋮ → **Instalar aplicativo**).
+- **iPhone (Safari)**: abra o link, toque em **Compartilhar** e depois em
+  **Adicionar à Tela de Início**.
+- **Desktop (Chrome/Edge)**: clique no ícone de instalar na barra de endereço
+  ou no botão **Instalar app**.
+
+Instalado, ele abre em tela cheia com ícone próprio. O service worker
+(`@angular/service-worker`) faz cache apenas do app shell; chamadas à API no
+Render e ao Firebase nunca são cacheadas, então os dados são sempre os reais.
+
 ## Modo demonstração
 
 Continua disponível para avaliação sem cadastro: a configuração `demo`

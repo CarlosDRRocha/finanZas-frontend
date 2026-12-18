@@ -77,7 +77,8 @@
                   "with": "src/environments/environment.production.ts"
                 }
               ],
-              "baseHref": "/finanZas-frontend/"
+              "baseHref": "/finanZas-frontend/",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,
