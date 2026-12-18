@@ -1,4 +1,4 @@
-name: Deploy Angular demo to GitHub Pages
+name: Deploy Angular app to GitHub Pages
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: angular/package-lock.json
       - run: npm ci
-      - run: npx ng build --configuration demo
+      - run: npx ng build --configuration production
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
