@@ -90,3 +90,5 @@ a { color: var(--link); }
 .toast.success { border-left-color: var(--ok); }
 .toast.error { border-left-color: var(--bad); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+.demo-banner { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 8px; padding: .5rem .75rem; margin: 0 0 1rem; font-size: .875rem; }

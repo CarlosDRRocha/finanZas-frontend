@@ -31,6 +31,10 @@ function erroFirebase(error: unknown): string {
         <button class="primary" [disabled]="ocupado()">{{ ocupado() ? 'Entrando…' : 'Entrar' }}</button>
       </form>
       <button class="ghost" (click)="google()" [disabled]="ocupado()">Entrar com Google</button>
+      @if (demo) {
+        <button class="primary" (click)="entrarDemo()">Entrar na demo</button>
+        <p class="muted">Modo demonstração — dados de exemplo, sem cadastro.</p>
+      }
       <p class="muted"><a routerLink="/esqueci-senha">Esqueci minha senha</a> · <a routerLink="/cadastro">Criar conta</a></p>
     </section>`,
 })
@@ -38,7 +42,12 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   email = ''; senha = '';
+  readonly demo = this.auth.demo;
   readonly erro = signal(''); readonly ocupado = signal(false);
+  async entrarDemo(): Promise<void> {
+    this.auth.entrarDemo();
+    await this.router.navigateByUrl('/');
+  }
   async entrar(): Promise<void> {
     this.ocupado.set(true); this.erro.set('');
     try { await this.auth.login(this.email, this.senha); await this.router.navigateByUrl('/'); }
